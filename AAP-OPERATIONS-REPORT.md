@@ -1,0 +1,84 @@
+# HPCP-307 AAP root password rotation: operations report
+
+**Date:** 2026-11-30 (Asia/Bangkok)  
+**Final result:** Successful on both inventory hosts  
+**AAP job:** `1011`  
+**Job Template:** `HPCP-307 root password rotation` (`234`)
+
+## Scope and AAP configuration
+
+- Inventory `HPCP-307` (`25`), group `HPCP-307`, contains hosts `231` and `232`.
+- The inventory hosts were mapped to `10.1.16.231` and `10.1.16.232` with
+  `ansible_host` variables.
+- On both requested Linux hosts, bootstrapped `sysadmin`, added it to `wheel`,
+  and verified SSH login as `sysadmin` plus sudo to root. The existing sudoers
+  policy grants sudo to `%wheel`.
+- Created AAP Machine credential `HPCP-307 sysadmin sudo` (`60`) for SSH and
+  sudo. Its generated account password is held in AAP and is not stored here.
+- Created AAP project `HPCP-307-root-rotation` (`233`) from this GitHub repo,
+  branch `main`; project sync completed successfully at commit
+  `a2043a0d4053dc7fe1fe6aaeaa9046d2529de0c0`.
+- Created Job Template `HPCP-307 root password rotation` (`234`) with inventory
+  `HPCP-307`, group limit `HPCP-307`, playbook `change-root-password.yml`, and
+  credential `HPCP-307 sysadmin sudo`.
+- Enabled two required password survey fields: `root_password` and
+  `root_password_confirmation`. The play verifies they match, checks `whoami`
+  is `sysadmin` and checks `id -nG sysadmin` includes `wheel` before using sudo.
+
+## Execution history
+
+| Job / operation | Result |
+| --- | --- |
+| Job `1008` | Failed before host tasks ran. A YAML indentation error put the `password` argument outside the `ansible.builtin.user` module. There were no host summaries and no root password was changed by this job. |
+| Fix commit `a2043a0` | Corrected the task indentation and pushed to `main`. |
+| Project update `1010` | Successful; synced the corrected commit. |
+| Job `1011` | Successful in 16.473 seconds. Survey values matched; both hosts passed the `sysadmin` and `wheel` prechecks; root password update and root account lookup succeeded on both. |
+
+### Per-host result for job 1011
+
+| Inventory host | Address | Status | OK | Changed | Failed | Unreachable |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `231` | `10.1.16.231` | Successful | 8 | 1 | 0 | 0 |
+| `232` | `10.1.16.232` | Successful | 8 | 1 | 0 | 0 |
+
+The single change on each host was the root password update. AAP stdout confirms
+the prechecks passed and `getent passwd root` succeeded after the update.
+
+## Password handling
+
+For the launch, a strong random root password was generated and submitted to
+the hidden AAP survey fields. Its plaintext was not written to Git or job output.
+The job data redacts survey password fields, so the value cannot be retrieved
+from this report. The `sysadmin` account with sudo remains available through
+the AAP credential if root access must be recovered or the root password needs
+to be rotated to a value held by an operator. Store any operator-managed root
+password in the approved password manager.
+
+## Failure impact and response
+
+- **SSH login fails or `whoami` is not `sysadmin`:** the precheck stops that
+  host before changing root. Correct the machine credential or host mapping.
+- **`sysadmin` is not in `wheel`:** the precheck stops before the change. Add
+  only the authorized account to `wheel`, then rerun.
+- **Sudo policy or become authentication fails:** the password task fails on
+  the affected host. If another host already completed, hosts can temporarily
+  have different root passwords; inspect per-host job results before retrying.
+- **Network loss during/after the update:** the final state can be uncertain.
+  Verify with the surviving `sysadmin` sudo path before rerunning.
+- **Wrong inventory, group, or limit:** unintended systems could be affected.
+  This template is fixed to inventory/group `HPCP-307`; review the host list
+  before future launches.
+- **An operator chooses an unusable or unrecorded password:** root login may
+  be unavailable to administrators who depend on it. The `sysadmin` sudo
+  credential provides a recovery path; set a known managed value in a planned
+  rotation if direct root login is required.
+
+## Warnings observed
+
+- AAP/Ansible warned that the inventory group name contains invalid characters
+  (`HPCP-307`). This run still targeted both expected hosts and completed all
+  assertions and changes successfully.
+- The execution environment warned that SHA-512 hashing via Python's `crypt`
+  module is deprecated. The current run succeeded; a future execution
+  environment should include `passlib` and use a supported password hashing
+  implementation before the Python module is removed.
