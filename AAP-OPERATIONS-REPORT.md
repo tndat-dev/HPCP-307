@@ -66,6 +66,11 @@ SSH authentication with that value will fail.
   approved mirror), sync the project successfully, then relaunch `1018` to reuse
   its encrypted survey values. No root password change occurred in these
   retries; job `1011` remains the last successful rotation.
+- A further direct sync check, project update `1030`, also failed after 84.986
+  seconds with `Failed to connect to github.com port 443: Connection refused`.
+  The project source remains configured for the GitHub `main` branch with
+  automatic update enabled. AAP egress/firewall routing or an AAP-reachable
+  approved Git mirror must be fixed before the rotation can run.
 
 ## Scope and AAP configuration
 
