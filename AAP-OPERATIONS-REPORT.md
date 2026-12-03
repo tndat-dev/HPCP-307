@@ -20,6 +20,33 @@ deprecation warning. The AAP template still uses its existing supported EE
 until this image definition is built, pushed to an accessible registry,
 registered in AAP, and selected on the template.
 
+## Recent failed launches (2026-12-03)
+
+| Job | AAP result | Cause and host impact | Severity |
+| --- | --- | --- | --- |
+| `1016` | Canceled before start (`started` is empty; no stdout, events, or host summaries) | No playbook task ran and neither host was changed. The requested password was not applied. | **Low host impact**; operational delay only. |
+| `1018` | Failed before start (`started` is empty; no events or host summaries) | AAP failed its launch dependency, project update `1019`. The update's `git fetch` could not connect to `github.com:443` (`Connection refused`). No task ran on either host and no password was changed. | **Low host impact; medium task impact** because password rotation is blocked until source sync succeeds. |
+
+The last successful root password update remains job `1011`. Its generated
+password was not retained, so a password entered in either failed launch is not
+active. SSH through the `sysadmin` sudo credential remains the recovery path.
+If an operator assumes the failed launch applied their chosen password, root
+SSH authentication with that value will fail.
+
+### Consequence cases and response
+
+- **Launch canceled before start (`1016`):** no host state change; planned
+  rotation is delayed. Confirm the status and relaunch when ready.
+- **Project update cannot reach GitHub (`1018`/`1019`):** AAP blocks the job
+  before connecting to hosts; neither password changes. Restore AAP outbound
+  access or SCM connectivity, sync the project successfully, then relaunch.
+- **A job reaches only one host before failing:** the two hosts may have
+  different root passwords. Inspect each host summary and use `sysadmin` with
+  sudo to recover/standardize before another rotation.
+- **A job reports success but the operator uses a different password:** root
+  SSH attempts with that different value fail. Keep the chosen value in the
+  approved password manager and rely on the successful job ID as confirmation.
+
 ## Scope and AAP configuration
 
 - Inventory `HPCP-307` (`25`), group `HPCP-307`, contains hosts `231` and `232`.
