@@ -20,6 +20,44 @@ deprecation warning. The AAP template still uses its existing supported EE
 until this image definition is built, pushed to an accessible registry,
 registered in AAP, and selected on the template.
 
+## AAP-reachable Git source on host 231 (2026-12-03)
+
+GitHub fetches from the AAP controller failed with connection refused on port
+443. Host `10.1.16.231` did not have system package `git`; Ad Hoc job `1032`
+tried the Ansible `yum` module with `name=git state=present` and failed with
+`No package git available` without installing anything. Inspection found the
+Git binary bundled with its active GitLab installation at
+`/opt/gitlab/embedded/bin/git`.
+
+The repository was placed on that host as the bare, read-only repository
+`/srv/aap-git/HPCP-307.git`. A dedicated `aapgit` account and AAP Source Control
+credential `HPCP-307 read-only Git SSH` (`62`) were configured. The SSH public
+key is restricted to `git-upload-pack` for this repository, so AAP can fetch
+code over the already-used SSH port without write or shell access. AAP project
+`233` now uses
+`ssh://aapgit@10.1.16.231/srv/aap-git/HPCP-307.git` with automatic sync enabled.
+Project syncs `1046` and `1047` succeeded at revision
+`91f0aa181c4703ac8cbd276161f907a7b120b099`. A temporary HTTP mirror was stopped
+and its firewall openings were removed.
+
+## Successful retry: job 1052
+
+After the AAP project could sync from host `231`, the root rotation Job
+Template ran successfully again:
+
+| Job | Host | Result | OK | Changed | Failed | Unreachable |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `1052` | `231` (`10.1.16.231`) | Successful | 8 | 1 | 0 | 0 |
+| `1052` | `232` (`10.1.16.232`) | Successful | 8 | 1 | 0 | 0 |
+
+Job `1052` ran from `2026-12-03 10:48:37` to `10:48:53` Asia/Bangkok and took
+15.669 seconds. Both hosts passed the matching-password, `whoami=sysadmin`,
+and `wheel` checks; the root password task reported changed on both hosts;
+`getent passwd root` succeeded afterward. No host was unreachable or failed.
+The password came from the AAP survey and remains redacted; it is not recorded
+in this report or repository. This is now the latest successful root password
+rotation, superseding job `1011`.
+
 ## Recent failed launches (2026-12-03)
 
 | Job | AAP result | Cause and host impact | Severity |
