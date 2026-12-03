@@ -17,9 +17,11 @@ root account update.
    `become` to the password update and verification tasks.
 4. Add required survey questions named `root_password` and
    `root_password_confirmation`, both with the **Password** answer type, then
-   launch the template and enter the same value in both. The playbook checks
-   they match and suppresses task output. Do not save either value in this repo
-   or expose it as a plain-text extra variable.
+   set each field to allow 1–8 characters. Launch the template and enter the
+   same value in both. The playbook checks they match and suppresses task
+   output. Do not save either value in this repo or expose it as a plain-text
+   extra variable. Short passwords are easier to guess; follow the environment's
+   password policy if it requires a longer value.
 
 The password update is a high-impact operation: a wrong password can lock out
 administrators who rely on root login, while a partial run can leave different

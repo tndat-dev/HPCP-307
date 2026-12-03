@@ -5,6 +5,10 @@
 **AAP job:** `1011`  
 **Job Template:** `HPCP-307 root password rotation` (`234`)
 
+**Follow-up (2026-12-03):** At the user's request, both hidden survey fields
+were changed in AAP to accept 1–8 characters. The rotation job has not been
+launched again; the user should enter their chosen value in AAP and launch it.
+
 ## Scope and AAP configuration
 
 - Inventory `HPCP-307` (`25`), group `HPCP-307`, contains hosts `231` and `232`.
@@ -52,7 +56,10 @@ The job data redacts survey password fields, so the value cannot be retrieved
 from this report. The `sysadmin` account with sudo remains available through
 the AAP credential if root access must be recovered or the root password needs
 to be rotated to a value held by an operator. Store any operator-managed root
-password in the approved password manager.
+password in the approved password manager. The root password currently set by
+job `1011` was generated for that launch and its plaintext was not retained;
+the user's chosen value will take effect only after a new launch with the
+updated survey.
 
 ## Failure impact and response
 
