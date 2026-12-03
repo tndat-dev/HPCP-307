@@ -9,6 +9,12 @@
 were changed in AAP to accept 1–8 characters. The rotation job has not been
 launched again; the user should enter their chosen value in AAP and launch it.
 
+**Password hashing follow-up (2026-12-03):** Added
+`execution-environment.yml` with `passlib==1.7.4` to address the `crypt`
+deprecation warning. The AAP template still uses its existing supported EE
+until this image definition is built, pushed to an accessible registry,
+registered in AAP, and selected on the template.
+
 ## Scope and AAP configuration
 
 - Inventory `HPCP-307` (`25`), group `HPCP-307`, contains hosts `231` and `232`.
@@ -88,4 +94,6 @@ updated survey.
 - The execution environment warned that SHA-512 hashing via Python's `crypt`
   module is deprecated. The current run succeeded; a future execution
   environment should include `passlib` and use a supported password hashing
-  implementation before the Python module is removed.
+  implementation before the Python module is removed. The repository now has
+  an EE definition that adds `passlib`; it is not active in AAP until the image
+  is built and assigned to the template.

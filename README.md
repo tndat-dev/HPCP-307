@@ -23,6 +23,30 @@ root account update.
    extra variable. Short passwords are easier to guess; follow the environment's
    password policy if it requires a longer value.
 
+## Password hashing execution environment
+
+`change-root-password.yml` uses Ansible's `password_hash('sha512')` filter.
+Ansible prefers `passlib`; without it, the filter falls back to Python's
+deprecated `crypt` module. The repository includes
+[`execution-environment.yml`](execution-environment.yml), based on the RHEL 9
+supported EE currently used by this AAP instance, with `passlib==1.7.4` added.
+
+Adding the definition does not change the EE already selected by the Job
+Template. To use it, build and publish a custom image with Ansible Builder and
+Podman or Docker, register that image as an Execution Environment in AAP, then
+assign it to the `HPCP-307 root password rotation` template. The build host
+needs access to the Red Hat base image and the destination container registry.
+For example, after configuring registry access:
+
+```sh
+ansible-builder build --file execution-environment.yml \
+  --tag <registry>/hpcp-307-ee:passlib
+podman push <registry>/hpcp-307-ee:passlib
+```
+
+Use the same image tag when creating the AAP Execution Environment. Confirm the
+template points to that EE before relying on `passlib` in a job.
+
 The password update is a high-impact operation: a wrong password can lock out
 administrators who rely on root login, while a partial run can leave different
 hosts with different root passwords. A failed `whoami`/wheel precheck aborts

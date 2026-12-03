@@ -1,0 +1,11 @@
+---
+version: 3
+
+images:
+  base_image:
+    # Matches the supported RHEL 9 EE currently used by the AAP job.
+    name: registry.redhat.io/ansible-automation-platform-26/ee-supported-rhel9:latest
+
+dependencies:
+  python:
+    - passlib==1.7.4
