@@ -47,6 +47,26 @@ SSH authentication with that value will fail.
   SSH attempts with that different value fail. Keep the chosen value in the
   approved password manager and rely on the successful job ID as confirmation.
 
+## Follow-up retry investigation (2026-12-03)
+
+- Confirmed `1018` failed in its project-update dependency `1019`, which could
+  not connect to `github.com:443`. Job `1018` has no `started` timestamp,
+  playbook events, or host summaries.
+- Relaunches `1021` and `1022` stopped immediately with `Missing a revision to
+  run due to failed project update.` Neither reached the target hosts. Their
+  survey inputs remain redacted in AAP job records.
+- Retried project syncs `1020` and `1025`; both failed at GitHub fetch. A
+  temporary read-only mirror was also unreachable from the AAP controller and
+  was shut down. The project was restored to
+  `https://github.com/tndat-dev/HPCP-307.git`, branch `main`, with
+  `scm_update_on_launch` enabled.
+- This is a source-connectivity blocker, not a `passlib`/Execution Environment
+  failure. The job has not reached the execution environment or playbook.
+  Restore outbound SCM access from AAP to GitHub (or provide an AAP-reachable
+  approved mirror), sync the project successfully, then relaunch `1018` to reuse
+  its encrypted survey values. No root password change occurred in these
+  retries; job `1011` remains the last successful rotation.
+
 ## Scope and AAP configuration
 
 - Inventory `HPCP-307` (`25`), group `HPCP-307`, contains hosts `231` and `232`.
