@@ -9,6 +9,11 @@
 were changed in AAP to accept 1–8 characters. The rotation job has not been
 launched again; the user should enter their chosen value in AAP and launch it.
 
+**Survey correction (2026-12-03):** The user clarified they require a password
+longer than 8 characters. Both AAP password fields now require at least 9
+characters and have no configured survey maximum. The root rotation has not
+been launched again since job `1011`.
+
 **Password hashing follow-up (2026-12-03):** Added
 `execution-environment.yml` with `passlib==1.7.4` to address the `crypt`
 deprecation warning. The AAP template still uses its existing supported EE

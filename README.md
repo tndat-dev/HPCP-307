@@ -17,11 +17,12 @@ root account update.
    `become` to the password update and verification tasks.
 4. Add required survey questions named `root_password` and
    `root_password_confirmation`, both with the **Password** answer type, then
-   set each field to allow 1–8 characters. Launch the template and enter the
+   set each field to require at least 9 characters with no survey maximum.
+   Launch the template and enter the
    same value in both. The playbook checks they match and suppresses task
    output. Do not save either value in this repo or expose it as a plain-text
-   extra variable. Short passwords are easier to guess; follow the environment's
-   password policy if it requires a longer value.
+   extra variable. Follow the environment's password policy if it requires a
+   higher minimum.
 
 ## Password hashing execution environment
 
